@@ -1,0 +1,64 @@
+name: Auto-test student submission
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "weeks/*/lab/starter/**"
+
+jobs:
+  detect-week:
+    runs-on: ubuntu-latest
+    outputs:
+      week: ${{ steps.detect.outputs.week }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect changed week
+        id: detect
+        run: |
+          WEEK=$(git diff --name-only origin/main...HEAD | grep -oP 'weeks/week-\K[0-9]+' | head -1)
+          echo "week=$WEEK" >> $GITHUB_OUTPUT
+          echo "Detected week: $WEEK"
+
+  run-tests:
+    needs: detect-week
+    runs-on: ubuntu-latest
+    if: needs.detect-week.outputs.week != ''
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: course
+          POSTGRES_PASSWORD: course
+          POSTGRES_DB: iot_course_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r shared/requirements.txt
+          pip install pytest pytest-asyncio httpx
+
+      - name: Run week tests
+        env:
+          WEEK: ${{ needs.detect-week.outputs.week }}
+          DATABASE_URL: postgresql+asyncpg://course:course@localhost:5432/iot_course_test
+          SECRET_KEY: test-secret-key-not-for-production
+        run: |
+          echo "Running tests for week-$WEEK"
+          cd weeks/week-$(printf "%02d" $WEEK)
+          pytest tests/ -v --tb=short
