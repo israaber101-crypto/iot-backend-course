@@ -4,6 +4,8 @@ __pycache__/
 *.pyo
 .venv/
 venv/
+env/
+week-*-env/
 *.egg-info/
 dist/
 build/
@@ -34,3 +36,14 @@ htmlcov/
 
 # Docker volumes (if mounted locally)
 postgres_data/
+
+# CourseWorkflows — Lane 1 runtime artifacts (keep dirs via .gitkeep)
+CourseWorkflows/**/.raw_ingest/*
+!CourseWorkflows/**/.raw_ingest/.gitkeep
+CourseWorkflows/**/.audit/*
+!CourseWorkflows/**/.audit/.gitkeep
+
+# CourseWorkflows — Lane 2 runtime artifacts (enrichment sidecars + routed copies)
+CourseWorkflows/**/.enriched/*
+!CourseWorkflows/**/.enriched/.gitkeep
+CourseWorkflows/lane-02-strategy/resources/domain_*/
