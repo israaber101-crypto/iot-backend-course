@@ -12,6 +12,7 @@ By the end of this week you will be able to:
 
 | File | Description |
 |---|---|
+| `slides/git-github-lecture.html` | Git & GitHub lecture — open in a browser |
 | `slides/week-01-slides.md` | Lecture slides |
 | `lab/starter/` | Your starting point — work here |
 | `assignment/ASSIGNMENT.md` | This week's assignment spec and rubric |

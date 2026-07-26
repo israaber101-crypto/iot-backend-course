@@ -3,6 +3,13 @@
 > **Owner:** Teacher A
 > **Format:** Markdown (render with Marp, Slidev, or export to PDF)
 
+## Decks in this folder
+
+| File | Description | How to open |
+|---|---|---|
+| `git-github-lecture.html` | Git & GitHub lecture (20 slides, self-contained) | Open the file in any browser — `← → / Space` to navigate, `F` for fullscreen |
+| `week-01-slides.md` | Python & dev environment setup | Render with Marp/Slidev, or read as markdown |
+
 ## Slide deck outline
 
 ### Section 1 — Concepts (~15 min)
