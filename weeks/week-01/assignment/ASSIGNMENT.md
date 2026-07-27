@@ -1,61 +1,69 @@
-# Assignment 1 — System status endpoint
+# Week 01 — Assignments
 
-**Due:** Before start of Week 2  
+**Due:** Before the start of Week 2
 **Submission:** Pull Request from `student/YOUR_USERNAME/week-01` → `main`
 
----
+Week 01 has two tracks. They are graded separately, each out of 100.
 
-## Objective
-
-Build a FastAPI application that exposes system resource information over HTTP.
-An IoT management dashboard will call this endpoint to monitor server health.
-
----
-
-## Requirements
-
-### Endpoint: `GET /status`
-
-Must return a JSON object with the following fields:
-
-| Field | Type | Description |
+| Track | What it teaches | Where you work |
 |---|---|---|
-| `cpu_percent` | float | Current CPU usage (0.0–100.0) |
-| `ram_used_mb` | int | RAM currently in use (megabytes) |
-| `ram_total_mb` | int | Total installed RAM (megabytes) |
-| `uptime_seconds` | int | Seconds since the process started |
-| `python_version` | string | e.g. `"3.11.9"` |
+| [**The Git ladder**](git-ladder/README.md) | How to work: version control, branches, collaboration, recovery | your `git-practice` repo, then your fork |
+| [**The IoT Gateway**](gateway/README.md) | What to build: environment, HTTP, FastAPI, REST, reproducibility | your own `iot-gateway` repo |
 
-### Endpoint: `GET /health`
-
-Must return `{"status": "ok"}` with status code `200`.
-
-### Code requirements
-
-- Use type annotations on all function parameters and return types
-- Use a Pydantic `BaseModel` as the response model for `/status`
-- The application must start without errors: `uvicorn main:app --reload`
+Do the Git ladder first. The gateway assumes you can already branch, commit and open a
+Pull Request without being told how.
 
 ---
 
-## Rubric
+## The story
 
-| Criterion | Points |
-|---|---|
-| `/status` returns all 5 required fields with correct types | 40 |
-| Pydantic response model used correctly | 20 |
-| Type annotations present | 15 |
-| `/health` returns `{"status": "ok"}` | 10 |
-| At least 3 meaningful Git commits | 10 |
-| No unused imports or dead code | 5 |
-| **Total** | **100** |
+> By the end of this week you will have built the backend of an IoT gateway —
+> a service that sensors can talk to over the network.
+
+Each gateway assignment adds one piece of it. Nothing is a throwaway exercise: the
+project you start on day one is the project you submit on the last day, and it keeps
+growing in the weeks after that.
 
 ---
 
-## Submission checklist
+## What you hand in
 
-- [ ] Branch named `student/YOUR_USERNAME/week-01`
-- [ ] PR title: `[W01] Firstname Lastname — Lab submission`
-- [ ] PR description template filled in
-- [ ] Auto-tests pass (check the GitHub Actions status on your PR)
-- [ ] No `.env` file committed
+One Pull Request on this course repo containing:
+
+- `weeks/week-01/lab/starter/git-ladder-submission.md` — filled in from
+  [`git-ladder/SUBMISSION.md`](git-ladder/SUBMISSION.md)
+- `weeks/week-01/lab/starter/gateway-submission.md` — your `iot-gateway` repository
+  URL, your Pull Request URL, and your `check_gateway.py` output
+
+Both tracks ship a self-check script. Run them before you submit:
+
+```bash
+python weeks/week-01/assignment/git-ladder/check.py --repo ~/git-practice
+python weeks/week-01/assignment/gateway/check_gateway.py --repo ~/iot-gateway
+```
+
+They report what a grader would find. Nothing they flag improves by being ignored.
+
+---
+
+## Grading
+
+- [Git ladder](git-ladder/README.md) — 100 points, plus up to 10 bonus
+- [Gateway](RUBRIC.md) — 100 points
+
+---
+
+## Rules
+
+- Commit messages use the course convention: `w01: short description`
+- Never commit `.env`, secrets, or a virtualenv
+- Do not modify `tests/`, `assignment/`, or `slides/` in this repo
+- Your `iot-gateway` repository is public and is your own work
+
+---
+
+> **Note on the `/status` endpoint.** Earlier versions of this course set a standalone
+> `/status` assignment. It now lives inside the gateway story as
+> [assignment 8 — Make `/health` real](gateway/08-real-health.md), where you replace
+> stubbed values with real `psutil` readings behind a Pydantic response model. Same
+> requirements, better placed.

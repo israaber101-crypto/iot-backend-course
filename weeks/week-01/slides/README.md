@@ -7,8 +7,16 @@
 
 | File | Description | How to open |
 |---|---|---|
-| `git-github-lecture.html` | Git & GitHub lecture (20 slides, self-contained) | Open the file in any browser — `← → / Space` to navigate, `F` for fullscreen |
-| `week-01-slides.md` | Python & dev environment setup | Render with Marp/Slidev, or read as markdown |
+| `week-01-lecture.html` | Python Backends for IoT — the main week-01 deck (97 slides) | Open the file in any browser — `← → / Space` to navigate, `F` for fullscreen |
+| `git-github-lecture.html` | Git & GitHub lecture (20 slides) | Open in any browser, same keys |
+
+Both decks are single self-contained files — no build step, no assets folder.
+They pull webfonts from Google Fonts, so they look best online; offline they fall back
+to system fonts and stay fully readable.
+
+> `week-01-lecture.html` is **built** by the Lane 3 drafting workflow
+> (`CourseWorkflows/lane-03-drafting/`). If that lane regenerates the deck, re-copy it
+> here — this file is the published copy, not the source.
 
 ## Slide deck outline
 

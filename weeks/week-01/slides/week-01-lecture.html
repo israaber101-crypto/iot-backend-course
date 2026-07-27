@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 1 — Python Backends for IoT</title>
+  <!-- Fonts: Space Grotesk (headings), IBM Plex Sans (body), IBM Plex Mono (code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+  /* ============================================================
+     UMC BOT THEME  ·  dark futuristic tech-education
+     ============================================================ */
+  :root {
+    --bg:            #071B4A;   /* Deep Space */
+    --bg-secondary:  #0D2E74;   /* Navy / cards */
+    --surface:       #0A1D4F;   /* glass base */
+    --primary:       #1657D8;   /* Royal Blue */
+    --accent:        #24A8FF;   /* Electric Blue */
+    --glow:          #32D6FF;   /* Cyan */
+    --border:        #2A8DFF;   /* Interface Border */
+    --text:          #FFFFFF;
+    --text-muted:    #7DD8FF;   /* Sky Blue */
+    --font-heading:  "Space Grotesk", sans-serif;
+    --font-body:     "IBM Plex Sans", sans-serif;
+    --font-mono:     "IBM Plex Mono", monospace;
+    --radius:        14px;
+
+    /* Responsive type scale (clamp so every slide fits the viewport) */
+    --title-size:   clamp(2rem, 5.2vw, 4.2rem);
+    --h2-size:      clamp(1.4rem, 3vw, 2.5rem);
+    --body-size:    clamp(1rem, 1.4vw, 1.25rem);
+    --small-size:   clamp(0.85rem, 1.05vw, 1rem);
+    --code-size:    clamp(0.95rem, 1.25vw, 1.15rem);
+    --slide-padding: clamp(1rem, 3.4vw, 3.2rem);
+    --content-gap:  clamp(0.55rem, 1.6vh, 1.4rem);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Viewport lock ------------------------------------------------ */
+  /* Single scroller = the document root. Do NOT put height:100% + overflow
+     on <body>, or overflow-x:hidden forces overflow-y:auto and body becomes a
+     nested scroll container (dead scrollTop -> broken progress + nav dots). */
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  /* Each slide = exactly one viewport height, never scrolls -------- */
+  .slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background:
+      radial-gradient(1200px 700px at 82% -10%, rgba(38,168,255,0.14), transparent 60%),
+      radial-gradient(900px 600px at -5% 110%, rgba(22,87,216,0.20), transparent 60%),
+      var(--bg);
+  }
+
+  .slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--content-gap);
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--slide-padding);
+  }
+
+  /* ============================ TITLE SLIDE ===================== */
+  .title-slide { align-items: center; justify-content: center; text-align: center; }
+  .title-content {
+    align-items: center;
+    text-align: center;
+    max-width: min(1100px, 92vw);
+    z-index: 2;
+    gap: clamp(0.7rem, 1.8vh, 1.6rem);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--small-size);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--glow);
+    padding: 0.45em 1.1em;
+    border: 1px solid rgba(42,141,255,0.5);
+    border-radius: 999px;
+    background: rgba(13,46,116,0.5);
+    box-shadow: 0 0 22px rgba(50,214,255,0.18);
+  }
+  .title-slide h1 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--title-size);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, #FFFFFF 25%, var(--glow) 75%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 26px rgba(50,214,255,0.25));
+  }
+  .title-slide .subtitle {
+    font-size: clamp(0.95rem, 1.9vw, 1.35rem);
+    color: var(--text-muted);
+    max-width: 42ch;
+  }
+  .meta-block {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    padding: clamp(0.8rem,1.6vh,1.2rem) clamp(1.1rem,2.4vw,1.8rem);
+    background: rgba(10,29,79,0.6);
+    border: 1px solid rgba(42,141,255,0.35);
+    border-radius: var(--radius);
+    backdrop-filter: blur(6px);
+  }
+  .meta-line { font-size: var(--body-size); color: var(--text); }
+  .meta-line strong { color: var(--accent); font-weight: 600; }
+  .hint {
+    font-family: var(--font-mono);
+    font-size: var(--small-size);
+    color: rgba(125,216,255,0.7);
+    margin-top: 0.4rem;
+  }
+
+  /* decorative background ---------------------------------------- */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(42,141,255,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,141,255,0.08) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(circle at 50% 45%, black 10%, transparent 72%);
+    z-index: 0;
+  }
+  .glow-orb {
+    position: absolute; border-radius: 50%; filter: blur(60px);
+    z-index: 0; opacity: 0.55;
+    animation: float 9s ease-in-out infinite;
+  }
+  .orb-a { width: 46vh; height: 46vh; top: -8vh; right: -6vw;
+    background: radial-gradient(circle, rgba(50,214,255,0.5), transparent 68%); }
+  .orb-b { width: 40vh; height: 40vh; bottom: -10vh; left: -6vw;
+    background: radial-gradient(circle, rgba(22,87,216,0.55), transparent 68%);
+    animation-delay: -4s; }
+  @keyframes float {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%     { transform: translateY(-18px) scale(1.05); }
+  }
+
+  /* ============================ CONTENT SLIDE ================== */
+  .slide-head { display: flex; flex-direction: column; gap: 0.4rem; }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: var(--small-size);
+    letter-spacing: 0.24em;
+    color: var(--glow);
+    opacity: 0.85;
+  }
+  .content-slide h2 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: var(--h2-size);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .content-slide h2::after {
+    content: ""; display: block;
+    width: clamp(46px, 6vw, 84px); height: 3px; margin-top: 0.5rem;
+    background: linear-gradient(90deg, var(--glow), transparent);
+    border-radius: 3px;
+  }
+  .objective {
+    font-size: var(--body-size);
+    color: var(--text-muted);
+    display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .objective code { color: var(--glow); }
+  .tag {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--small-size);
+    text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--bg);
+    background: var(--glow);
+    padding: 0.15em 0.6em; border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .slide-body {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(1rem, 2.6vw, 2.4rem);
+    align-items: center;
+  }
+  .col-text { display: flex; flex-direction: column; gap: var(--content-gap); min-width: 0; }
+  .lede { font-size: var(--body-size); color: var(--text); opacity: 0.92; }
+  .lede strong { color: var(--accent); font-weight: 600; }
+  .lede code, .bullets code { font-family: var(--font-mono);
+    font-size: 0.92em; color: var(--glow);
+    background: rgba(50,214,255,0.10); padding: 0.05em 0.35em; border-radius: 5px; }
+
+  .bullets { list-style: none; display: flex; flex-direction: column;
+    gap: clamp(0.35rem, 1vh, 0.75rem); }
+  .bullets li {
+    position: relative;
+    font-size: var(--body-size);
+    padding-left: 1.4em;
+    color: var(--text); opacity: 0.94;
+    line-height: 1.4;
+  }
+  .bullets li::before {
+    content: ""; position: absolute; left: 0; top: 0.62em;
+    width: 8px; height: 8px; border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(36,168,255,0.8);
+  }
+  .bullets li strong { color: var(--glow); font-weight: 600; }
+
+  /* code card ----------------------------------------------------- */
+  .col-code { min-width: 0; display: flex; }
+  /* Inline concept diagrams (zero-dependency SVG, themed) */
+  .diagram {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .diagram svg {
+    width: 100%;
+    height: auto;
+    max-height: min(46vh, 400px);
+    border: 1px solid rgba(42,141,255,0.35);
+    border-radius: var(--radius, 14px);
+    background: linear-gradient(180deg, rgba(13,46,116,0.55), rgba(10,29,79,0.75));
+    padding: clamp(0.5rem, 1.6vw, 1.1rem);
+  }
+  .diagram .d-box { fill: rgba(22,87,216,0.22); stroke: var(--accent); stroke-width: 1.5; }
+  .diagram .d-box-alt { fill: rgba(50,214,255,0.12); stroke: var(--glow); stroke-width: 1.5; }
+  .diagram .d-ok { fill: rgba(45,211,161,0.16); stroke: #35D6A1; stroke-width: 1.5; }
+  .diagram .d-bad { fill: rgba(255,107,107,0.14); stroke: #FF7A7A; stroke-width: 1.5; }
+  .diagram .d-line { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .diagram .d-line-glow { stroke: var(--glow); stroke-width: 2; fill: none; }
+  .diagram text { fill: var(--text); font-family: var(--font-body); }
+  .diagram .d-label { fill: var(--text-muted); }
+  .diagram .d-mono { font-family: var(--font-mono); fill: var(--glow); }
+  .code-card {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(13,46,116,0.85), rgba(10,29,79,0.92));
+    border: 1px solid rgba(42,141,255,0.42);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(3,10,32,0.6), 0 0 0 1px rgba(50,214,255,0.06) inset;
+  }
+  .code-bar {
+    display: flex; align-items: center; gap: 0.45rem;
+    padding: 0.55em 0.9em;
+    background: rgba(7,27,74,0.7);
+    border-bottom: 1px solid rgba(42,141,255,0.3);
+  }
+  .code-bar .dot { width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(125,216,255,0.35); }
+  .code-bar .dot:nth-child(1) { background: #ff6b6b88; }
+  .code-bar .dot:nth-child(2) { background: #ffd36b88; }
+  .code-bar .dot:nth-child(3) { background: #57e39188; }
+  .code-lang {
+    margin-left: auto; font-family: var(--font-mono);
+    font-size: var(--small-size); color: var(--text-muted);
+    letter-spacing: 0.1em; text-transform: lowercase;
+  }
+  .code-card pre {
+    margin: 0; padding: clamp(0.7rem, 1.5vw, 1.15rem) clamp(0.8rem, 1.6vw, 1.25rem);
+    overflow: hidden;
+  }
+  .code-card code {
+    font-family: var(--font-mono);
+    font-size: var(--code-size);
+    line-height: 1.55;
+    color: #DCEBFF;
+    white-space: pre;
+    display: block;
+    overflow-x: auto;
+  }
+
+  /* footer band --------------------------------------------------- */
+  .slide-foot {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    padding-top: clamp(0.5rem, 1.2vh, 0.9rem);
+    border-top: 1px solid rgba(42,141,255,0.25);
+  }
+  .iot, .recap {
+    font-size: var(--small-size);
+    color: var(--text-muted);
+    display: flex; align-items: baseline; gap: 0.55rem;
+    line-height: 1.35;
+  }
+  .iot strong, .recap strong { color: var(--text); font-weight: 600; }
+  .iot code, .recap code { font-family: var(--font-mono); color: var(--glow); }
+  .foot-tag {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--small-size);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.1em 0.55em; border-radius: 6px; font-weight: 500;
+  }
+  .iot-tag { color: var(--glow); border: 1px solid rgba(50,214,255,0.5);
+    background: rgba(50,214,255,0.08); }
+  .recap-tag { color: var(--accent); border: 1px solid rgba(36,168,255,0.5);
+    background: rgba(36,168,255,0.08); }
+
+  /* ============================ CHROME ========================= */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--primary), var(--glow));
+    box-shadow: 0 0 12px rgba(50,214,255,0.7);
+    z-index: 100; transition: width 0.2s ease;
+  }
+  .nav-dots {
+    position: fixed; right: clamp(0.6rem, 1.4vw, 1.4rem); top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 0.55rem; z-index: 100;
+  }
+  .nav-dots button {
+    width: 9px; height: 9px; border-radius: 50%; border: none; padding: 0;
+    background: rgba(125,216,255,0.28); cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .nav-dots button:hover { background: rgba(125,216,255,0.6); }
+  .nav-dots button.active {
+    background: var(--glow); transform: scale(1.5);
+    box-shadow: 0 0 10px rgba(50,214,255,0.9);
+  }
+
+  /* ============================ ANIMATIONS ===================== */
+  .reveal { opacity: 0; transform: translateY(22px); }
+  .slide.visible .reveal {
+    opacity: 1; transform: translateY(0);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .slide.visible .slide-head    { transition-delay: 0.05s; }
+  .slide.visible .lede          { transition-delay: 0.12s; }
+  .slide.visible .bullets li:nth-child(1) { transition-delay: 0.20s; }
+  .slide.visible .bullets li:nth-child(2) { transition-delay: 0.28s; }
+  .slide.visible .bullets li:nth-child(3) { transition-delay: 0.36s; }
+  .slide.visible .bullets li:nth-child(4) { transition-delay: 0.44s; }
+  .slide.visible .col-code      { transition-delay: 0.22s; }
+  .slide.visible .slide-foot    { transition-delay: 0.42s; }
+  /* stagger applies to reveal children via inherited transition */
+  .slide.visible .reveal { transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+  .bullets li { opacity: 0; transform: translateY(16px); }
+  .slide.visible .bullets li { opacity: 1; transform: translateY(0);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+
+  /* glow pulse on the active slide's heading underline */
+  @keyframes glowPulse {
+    0%,100% { box-shadow: 0 0 0 rgba(50,214,255,0); }
+    50%     { box-shadow: 0 0 14px rgba(50,214,255,0.55); }
+  }
+  .slide.visible h2::after { animation: glowPulse 3.2s ease-in-out infinite; }
+
+  /* ============================ RESPONSIVE ===================== */
+  @media (max-height: 760px) {
+    :root { --content-gap: clamp(0.4rem, 1.1vh, 0.9rem); }
+  }
+  @media (max-height: 700px) {
+    :root {
+      --slide-padding: clamp(0.8rem, 2.6vw, 2rem);
+      --h2-size: clamp(1.3rem, 2.8vw, 2.1rem);
+      --code-size: clamp(0.85rem, 1.1vw, 1rem);
+    }
+  }
+  @media (max-height: 600px) {
+    :root {
+      --slide-padding: clamp(0.6rem, 2vw, 1.4rem);
+      --body-size: clamp(0.85rem, 1.1vw, 1rem);
+      --code-size: clamp(0.78rem, 1vw, 0.9rem);
+    }
+    .nav-dots { display: none; }
+  }
+  /* Narrow / portrait: stack text over code, keep everything visible */
+  @media (max-width: 860px) {
+    .slide-body { grid-template-columns: 1fr; gap: clamp(0.6rem,1.6vh,1.1rem);
+      align-content: center; }
+    .code-card pre { max-height: 34vh; }
+    .code-card code { overflow: auto; }
+  }
+  @media (max-width: 600px) {
+    :root { --title-size: clamp(1.7rem, 8vw, 2.8rem); }
+    .nav-dots { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+    html { scroll-behavior: auto; }
+    .reveal, .bullets li { opacity: 1 !important; transform: none !important; }
+  }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+  <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+  <main id="deck">
+    <section class="slide title-slide" aria-label="Title slide">
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="glow-orb orb-a" aria-hidden="true"></div>
+      <div class="glow-orb orb-b" aria-hidden="true"></div>
+      <div class="slide-content title-content">
+        <span class="eyebrow reveal">UMC BOT · IoT Backend Course</span>
+        <h1 class="reveal">Week 1 — Python Backends for IoT</h1>
+        <p class="subtitle reveal">From an isolated environment to a validated FastAPI endpoint an IoT fleet can call.</p>
+        <div class="meta-block">
+          <p class="meta-line reveal"><strong>Session:</strong> ~60 min · 19 concepts · Stage 0 → 3</p>
+          <p class="meta-line reveal"><strong>Arc:</strong> set up Python → understand the web → build the API.</p>
+        </div>
+        <p class="hint reveal">Use &larr; &rarr; or Space &middot; scroll &middot; swipe</p>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 2 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">01 / 19</span>
+          <h2>Virtual environments</h2>
+          <p class="objective"><span class="tag">Objective</span>Create and activate an isolated virtual environment for a project.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">A virtual environment gives each project its own Python interpreter and its own installed packages. Without one, every <code>pip install</code> lands in a single global Python and projects fight over versions. With one, the backend&#x27;s FastAPI and a device tool&#x27;s libraries stay completely separate.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Isolated</strong> — packages here can&#x27;t break another project.</li>
+          <li class="reveal"><strong>Disposable</strong> — delete <code>.venv/</code>, recreate from <code>requirements.txt</code>.</li>
+          <li class="reveal"><strong>Not committed</strong> — it&#x27;s rebuilt, never checked into git.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">bash</span></div>
+              <pre><code>python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -c &quot;import sys; print(sys.prefix)&quot;   # now points inside .venv</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>reproducible envs for firmware + backend work — the gateway you deploy runs the exact packages you tested.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>one venv per project keeps device and server dependencies from clashing.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 3 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">02 / 19</span>
+          <h2>Why Python on devices (MicroPython)</h2>
+          <p class="objective"><span class="tag">Objective</span>Explain why Python (MicroPython) runs on microcontrollers and its trade-offs.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">MicroPython is a lean re-implementation of Python that runs <em>on the chip</em> — ESP32, RP2040, and friends. The same language you write the backend in now also drives the sensor, so a student carries one mental model across the whole stack instead of two.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Win:</strong> fast iteration, readable code, huge ecosystem.</li>
+          <li class="reveal"><strong>Cost:</strong> slower than C, more RAM — not for tight real-time loops.</li>
+          <li class="reveal"><strong>Fit:</strong> prototyping, teaching, and glue logic on the device.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>from machine import Pin        # MicroPython, running on an ESP32
+led = Pin(2, Pin.OUT)
+led.value(1)                   # same syntax as your server code</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>why Python fits device-facing backends — one language spans sensor and server.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>Python trades peak speed for reach, covering device <em>and</em> backend in one skill set.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 4 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">03 / 19</span>
+          <h2>HTTP: request / response</h2>
+          <p class="objective"><span class="tag">Objective</span>Trace a request/response round-trip and explain HTTP statelessness.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">HTTP is a client-server protocol over TCP: the client sends a <strong>request</strong>, the server returns a <strong>response</strong>, and that exchange is self-contained. HTTP is <strong>stateless</strong> — the server remembers nothing between requests. Any &quot;session&quot; is rebuilt each time from headers, tokens, or cookies the client re-sends.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Request:</strong> method + path + headers + optional body.</li>
+          <li class="reveal"><strong>Response:</strong> status code + headers + optional body.</li>
+          <li class="reveal"><strong>Stateless:</strong> each device reading is an independent round-trip.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="diagram" role="img" aria-label="Client sends an HTTP request to the server; server sends a response back; the exchange is stateless">
+              <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+                <rect class="d-box" x="16" y="80" width="120" height="86" rx="12"/>
+                <text x="76" y="116" text-anchor="middle" font-size="16" font-weight="600">Client</text>
+                <text x="76" y="138" text-anchor="middle" font-size="12" class="d-label">device</text>
+                <rect class="d-box-alt" x="284" y="80" width="120" height="86" rx="12"/>
+                <text x="344" y="116" text-anchor="middle" font-size="16" font-weight="600">Server</text>
+                <text x="344" y="138" text-anchor="middle" font-size="12" class="d-label">backend</text>
+                <line class="d-line" x1="140" y1="104" x2="278" y2="104" marker-end="url(#ah)"/>
+                <text x="210" y="96" text-anchor="middle" font-size="12.5" class="d-mono">GET /devices/42</text>
+                <line class="d-line-glow" x1="280" y1="146" x2="142" y2="146" marker-end="url(#ahg)"/>
+                <text x="210" y="166" text-anchor="middle" font-size="12.5" class="d-mono">200 OK {celsius:21.5}</text>
+                <text x="210" y="212" text-anchor="middle" font-size="13" class="d-label">stateless — nothing kept between requests</text>
+                <defs>
+                  <marker id="ah" markerWidth="10" markerHeight="8" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#24A8FF"/></marker>
+                  <marker id="ahg" markerWidth="10" markerHeight="8" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#32D6FF"/></marker>
+                </defs>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>how devices talk to the backend over HTTP — thousands of tiny, independent reports.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>every device reading is one stateless request → one response.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 5 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">04 / 19</span>
+          <h2>Installing dependencies with pip</h2>
+          <p class="objective"><span class="tag">Objective</span>Install and pin project dependencies with pip.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal"><code>pip</code> installs packages into the <em>active</em> venv. The habit that matters is <strong>pinning</strong>: record exact versions in <code>requirements.txt</code> so every laptop, CI runner, and edge gateway installs byte-identical dependencies. Unpinned installs are the #1 cause of &quot;works on my machine.&quot;</p>
+            <ul class="bullets">
+          <li class="reveal"><code>pip install X</code> — add a package to the active env.</li>
+          <li class="reveal"><code>pip freeze &gt; requirements.txt</code> — snapshot exact versions.</li>
+          <li class="reveal"><code>pip install -r requirements.txt</code> — reproduce that snapshot.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">bash</span></div>
+              <pre><code>pip install &quot;fastapi==0.138.1&quot; &quot;uvicorn==0.29.0&quot;
+pip freeze &gt; requirements.txt          # pin what you have
+pip install -r requirements.txt        # reproduce it elsewhere</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>reproducible envs for firmware + backend work — the field device runs your tested versions, not &quot;latest.&quot;</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>pinned requirements make the backend reproducible across every machine.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 6 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">05 / 19</span>
+          <h2>uv: fast envs + dependencies</h2>
+          <p class="objective"><span class="tag">Objective</span>Manage environments and dependencies with the uv tool.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal"><code>uv</code> is a single, very fast tool that replaces <code>venv</code> + <code>pip</code> and adds a <strong>lockfile</strong> for deterministic resolution. It creates the environment, records dependencies in <code>pyproject.toml</code>, and pins the full resolved tree in <code>uv.lock</code> — so a teammate reproduces your exact graph, not just your top-level picks.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>One tool</strong> for envs, installs, and running.</li>
+          <li class="reveal"><strong>Lockfile</strong> captures the entire dependency tree.</li>
+          <li class="reveal"><strong>Fast</strong> — resolution and installs are seconds, not minutes.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">bash</span></div>
+              <pre><code>uv venv                       # create the environment
+uv add fastapi uvicorn        # install + record in pyproject + uv.lock
+uv run uvicorn main:app       # run inside the env, no activate needed</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>reproducible envs for firmware + backend work — lockfiles make fleet builds identical.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>uv gives one fast, lock-backed workflow for environments and packages.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 7 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">06 / 19</span>
+          <h2>asyncio: concurrency without threads</h2>
+          <p class="objective"><span class="tag">Objective</span>Write coroutines and tasks to handle concurrent I/O without threads.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal"><code>async def</code> + <code>await</code> yield to one event loop; <code>gather</code> runs many awaits at once — one thread holding hundreds of mostly-idle device connections.</p>
+            <div class="diagram reveal" role="img" aria-label="One central event loop serving four concurrent await tasks; no threads">
+              <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+                <line class="d-line" x1="112" y1="70" x2="184" y2="112"/>
+                <line class="d-line" x1="308" y1="70" x2="236" y2="112"/>
+                <line class="d-line" x1="112" y1="196" x2="184" y2="140"/>
+                <line class="d-line" x1="308" y1="196" x2="236" y2="140"/>
+                <circle class="d-box-alt" cx="210" cy="126" r="46"/>
+                <text x="210" y="122" text-anchor="middle" font-size="15" font-weight="600">event</text>
+                <text x="210" y="141" text-anchor="middle" font-size="15" font-weight="600">loop</text>
+                <rect class="d-box" x="18" y="46" width="94" height="40" rx="10"/>
+                <text x="65" y="71" text-anchor="middle" font-size="12.5" class="d-mono">await A</text>
+                <rect class="d-box" x="308" y="46" width="94" height="40" rx="10"/>
+                <text x="355" y="71" text-anchor="middle" font-size="12.5" class="d-mono">await B</text>
+                <rect class="d-box" x="18" y="180" width="94" height="40" rx="10"/>
+                <text x="65" y="205" text-anchor="middle" font-size="12.5" class="d-mono">await C</text>
+                <rect class="d-box" x="308" y="180" width="94" height="40" rx="10"/>
+                <text x="355" y="205" text-anchor="middle" font-size="12.5" class="d-mono">await D</text>
+                <text x="210" y="238" text-anchor="middle" font-size="12.5" class="d-label">one loop, many awaits · a blocking call stalls it all</text>
+              </svg>
+            </div>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>import asyncio
+async def read_sensor(n):
+    await asyncio.sleep(0.05)          # stand-in for a network wait
+    return f&quot;sensor-{n}&quot;
+async def main():
+    return await asyncio.gather(*(read_sensor(i) for i in range(3)))
+print(asyncio.run(main()))             # [&#x27;sensor-0&#x27;, &#x27;sensor-1&#x27;, &#x27;sensor-2&#x27;]</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>why Python fits device-facing backends — one loop serves many concurrent devices.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>async I/O serves thousands of idle-then-chatty device connections without threads.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 8 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">07 / 19</span>
+          <h2>HTTP/2 vs HTTP/1.1</h2>
+          <p class="objective"><span class="tag">Objective</span>Explain what HTTP/2 improves over HTTP/1.1.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">HTTP/2 keeps the <strong>same methods and semantics</strong> — your API code doesn&#x27;t change — but fixes transport inefficiencies. HTTP/1.1 allows one in-flight request per connection (head-of-line blocking); HTTP/2 <strong>multiplexes</strong> many streams over one connection and <strong>compresses headers</strong>, cutting round-trips for chatty clients.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Multiplexing:</strong> many requests share one connection.</li>
+          <li class="reveal"><strong>Header compression:</strong> less overhead per request.</li>
+          <li class="reveal"><strong>Same API:</strong> GET/POST/status codes are unchanged.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">text</span></div>
+              <pre><code>HTTP/1.1:  one request in flight per connection  (head-of-line blocking)
+HTTP/2:    many streams multiplexed on one connection + header compression</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>how devices talk to the backend over HTTP — one warm connection carries many readings.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>HTTP/2 reuses a single connection for many streams — cheaper for busy devices.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 9 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">08 / 19</span>
+          <h2>HTTP methods → CRUD</h2>
+          <p class="objective"><span class="tag">Objective</span>Map CRUD operations to GET/POST/PUT/DELETE with correct semantics.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">HTTP methods are <strong>verbs with meaning</strong>, and using them correctly makes an API predictable and cacheable. GET reads and is <em>safe</em> (no side effects); POST creates; PUT replaces and is <em>idempotent</em> (repeat = same result); DELETE removes. Devices and proxies rely on these guarantees.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Safe:</strong> GET never changes server state.</li>
+          <li class="reveal"><strong>Idempotent:</strong> PUT/DELETE can be retried safely.</li>
+          <li class="reveal"><strong>Not idempotent:</strong> POST twice creates two records.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">text</span></div>
+              <pre><code>GET    /devices        list            POST   /devices        create
+GET    /devices/42     read one         PUT    /devices/42     replace
+DELETE /devices/42     remove</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>how devices talk to the backend over HTTP — a flaky device can safely retry a PUT, not a POST.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>the right verb per action makes the device API predictable and retry-safe.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 10 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">09 / 19</span>
+          <h2>HTTP status codes</h2>
+          <p class="objective"><span class="tag">Objective</span>Choose the correct HTTP status code for a response.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">The status code is how the server tells the client <em>what happened</em> in one number. Classes matter: <strong>2xx</strong> success, <strong>4xx</strong> the client&#x27;s fault (fix the request), <strong>5xx</strong> the server&#x27;s fault (retry later). Honest codes let devices branch correctly instead of guessing from the body.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>2xx:</strong> 200 OK, 201 Created, 204 No Content.</li>
+          <li class="reveal"><strong>4xx:</strong> 400 Bad Request, 404 Not Found, 422 Unprocessable.</li>
+          <li class="reveal"><strong>5xx:</strong> 500 Server Error, 503 Service Unavailable.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">text</span></div>
+              <pre><code>200 OK          201 Created         204 No Content
+400 Bad Request 404 Not Found       422 Unprocessable
+500 Server Error                    503 Service Unavailable</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>how devices talk to the backend over HTTP — a device retries on 5xx but fixes its payload on 4xx.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>pick codes honestly so devices react correctly without parsing prose.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 11 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">10 / 19</span>
+          <h2>WebSockets vs request/response</h2>
+          <p class="objective"><span class="tag">Objective</span>Decide when full-duplex WebSockets beat request/response.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">Plain HTTP is <strong>client-initiated</strong> — the server can only answer when asked, so live updates force wasteful polling. A <strong>WebSocket</strong> upgrades one HTTP connection into a persistent, <strong>full-duplex</strong> channel where either side pushes at any time. Use it for live telemetry dashboards or sending commands down to devices.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Request/response:</strong> simple, cacheable, but poll-to-refresh.</li>
+          <li class="reveal"><strong>WebSocket:</strong> one open channel, server can push instantly.</li>
+          <li class="reveal"><strong>Choose by:</strong> does the server need to initiate messages?</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">text</span></div>
+              <pre><code>Request/response:  device asks, server answers         (polling)
+WebSocket:         one open channel, both push freely   (live stream)</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>how devices talk to the backend over HTTP — live telemetry and downlink commands want a socket.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>use WebSockets when the server must push, not just answer.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 12 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">11 / 19</span>
+          <h2>FastAPI: first steps</h2>
+          <p class="objective"><span class="tag">Objective</span>Run a minimal FastAPI app and hit an endpoint.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">A FastAPI app is just a Python function plus a <strong>path-operation decorator</strong>. <code>@app.get(&quot;/&quot;)</code> says &quot;run this function for GET requests to <code>/</code>.&quot; FastAPI reads your type hints to validate input and returns JSON automatically — and generates interactive docs at <code>/docs</code> for free.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>Decorator</strong> binds a function to a path + method.</li>
+          <li class="reveal"><strong>Return a dict</strong> → FastAPI serializes it to JSON.</li>
+          <li class="reveal">**<code>/docs</code>** gives you a live, testable API explorer.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>from fastapi import FastAPI
+app = FastAPI()
+
+@app.get(&quot;/&quot;)
+def read_root():
+    return {&quot;status&quot;: &quot;ok&quot;}
+# run:  fastapi dev main.py   -&gt;   http://127.0.0.1:8000/docs</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>the API surface an IoT fleet calls — this is the endpoint devices POST readings to.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>a decorated function is already a working, self-documenting endpoint.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 13 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">12 / 19</span>
+          <h2>Protocol trade-offs: MQTT / CoAP / REST</h2>
+          <p class="objective"><span class="tag">Objective</span>Compare MQTT, CoAP and REST HTTP for constrained devices.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">There&#x27;s no single &quot;IoT protocol&quot; — you pick by power budget and messaging pattern. <strong>REST HTTP</strong> is universal and easy to debug but has the heaviest per-message overhead. <strong>MQTT</strong> is a lightweight publish/subscribe broker, ideal for many-to-many fleets. <strong>CoAP</strong> runs over UDP for the most constrained, battery-sipping nodes.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>REST HTTP:</strong> universal, request/response, heaviest headers.</li>
+          <li class="reveal"><strong>MQTT:</strong> broker-based pub/sub, great for large fleets.</li>
+          <li class="reveal"><strong>CoAP:</strong> tiny, UDP, for ultra-constrained sensors.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="diagram" role="img" aria-label="Three IoT protocols: REST HTTP request/response (universal, heavy); MQTT broker pub/sub (light, fleets); CoAP over UDP (tiny, constrained)">
+              <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+                <rect class="d-box" x="12" y="14" width="396" height="66" rx="12"/>
+                <text x="26" y="44" font-size="16" font-weight="600">REST HTTP</text>
+                <text x="26" y="66" font-size="12.5" class="d-mono">client ⇄ server (request / response)</text>
+                <text x="398" y="30" text-anchor="end" font-size="12" class="d-label">universal · heavy</text>
+                <rect class="d-box-alt" x="12" y="92" width="396" height="66" rx="12"/>
+                <text x="26" y="122" font-size="16" font-weight="600">MQTT</text>
+                <text x="26" y="144" font-size="12.5" class="d-mono">devices → [ broker ] → devices (pub/sub)</text>
+                <text x="398" y="108" text-anchor="end" font-size="12" class="d-label">fleets · light</text>
+                <rect class="d-box" x="12" y="170" width="396" height="66" rx="12"/>
+                <text x="26" y="200" font-size="16" font-weight="600">CoAP</text>
+                <text x="26" y="222" font-size="12.5" class="d-mono">UDP datagram (no connection)</text>
+                <text x="398" y="186" text-anchor="end" font-size="12" class="d-label">tiny · constrained</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>choosing device protocols (MQTT / CoAP / REST) — match transport to the device, not habit.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>pick the protocol by device power budget and messaging pattern.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 14 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">13 / 19</span>
+          <h2>Packaging &amp; requirements</h2>
+          <p class="objective"><span class="tag">Objective</span>Install packages from requirements files and multiple sources.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">Real projects install from more than PyPI. A <code>requirements.txt</code> can pull a released package, a specific <strong>git</strong> commit, or a <strong>local</strong> path — one command reconstructs the whole dependency set. This matters when a device driver lives in an internal repo, not on PyPI.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>PyPI:</strong> the normal <code>name==version</code> case.</li>
+          <li class="reveal"><strong>Git:</strong> pin to a tag/commit for unreleased fixes.</li>
+          <li class="reveal"><strong>Local:</strong> editable installs of in-house packages.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">bash</span></div>
+              <pre><code>pip install -r requirements.txt
+pip install &quot;git+https://github.com/user/lib.git@v1.2&quot;   # from git
+pip install ./local_sensor_pkg                            # from a path</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>reproducible envs for firmware + backend work — vendor drivers often come from git, not PyPI.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>one requirements file rebuilds the exact dependency set from any source.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 15 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">14 / 19</span>
+          <h2>Sockets: TCP client/server</h2>
+          <p class="objective"><span class="tag">Objective</span>Build a basic TCP client/server handling multiple connections.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">Beneath HTTP sits raw <strong>TCP</strong>. asyncio&#x27;s <code>start_server</code> accepts many connections on one loop, handing each a <code>reader</code>/<code>writer</code> pair — the bare-metal shape of a gateway.</p>
+            <ul class="bullets">
+          <li class="reveal">**<code>reader</code>** — awaitable stream of incoming bytes.</li>
+          <li class="reveal">**<code>writer</code>** — send bytes back, then <code>await drain()</code>.</li>
+          <li class="reveal"><strong>One loop</strong> — many concurrent client handlers.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>import asyncio
+async def handle(reader, writer):
+    data = await reader.read(100)          # one device&#x27;s bytes
+    writer.write(data.upper()); await writer.drain()
+    writer.close()
+async def main():
+    server = await asyncio.start_server(handle, &quot;127.0.0.1&quot;, 8888)
+    async with server: await server.serve_forever()</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>why Python fits device-facing backends — one async loop holds many raw device sockets.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>TCP is the layer under HTTP; async sockets scale a gateway on one thread.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 16 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">15 / 19</span>
+          <h2>Uvicorn: the ASGI server</h2>
+          <p class="objective"><span class="tag">Objective</span>Run a FastAPI app under the uvicorn ASGI server.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">FastAPI is the <strong>application</strong>; it doesn&#x27;t serve HTTP by itself. <strong>Uvicorn</strong> is the ASGI server that accepts connections and runs your app. <code>fastapi dev</code> uses it under the hood for development; in production you run uvicorn directly, choosing host, port, and worker count.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>App vs server:</strong> FastAPI = logic, uvicorn = the process.</li>
+          <li class="reveal">**<code>main:app</code>** — the <code>app</code> object inside <code>main.py</code>.</li>
+          <li class="reveal">**<code>--workers N</code>** — scale across CPU cores in production.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">bash</span></div>
+              <pre><code>pip install uvicorn
+uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
+# main:app  -&gt;  the `app` object inside main.py</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>the API surface an IoT fleet calls — uvicorn is the process holding all those device connections.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>uvicorn is the server that actually runs and serves your FastAPI app.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 17 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">16 / 19</span>
+          <h2>async endpoints in FastAPI</h2>
+          <p class="objective"><span class="tag">Objective</span>Use async def endpoints appropriately for I/O-bound work.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">FastAPI supports both <code>async def</code> and plain <code>def</code> handlers — and choosing right protects the event loop. Use **<code>async def</code>** when the handler <code>await</code>s I/O (database, HTTP, an MQTT broker). Use plain **<code>def</code>** for CPU-bound or blocking-library work; FastAPI runs those in a threadpool so they can&#x27;t freeze the loop.</p>
+            <ul class="bullets">
+          <li class="reveal">**<code>async def</code>** — you <code>await</code> something I/O-bound.</li>
+          <li class="reveal">**<code>def</code>** — blocking or CPU work (offloaded to a thread).</li>
+          <li class="reveal"><strong>Never:</strong> a blocking call inside <code>async def</code>.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>@app.get(&quot;/reading&quot;)
+async def reading():
+    data = await fetch_from_broker()    # awaits I/O -&gt; async def
+    return data
+# blocking or CPU-bound work -&gt; use plain `def`, FastAPI offloads it</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>the API surface an IoT fleet calls — awaiting the broker keeps the loop free for other devices.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span><code>async def</code> for awaited I/O; plain <code>def</code> for blocking work.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 18 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">17 / 19</span>
+          <h2>Path parameters</h2>
+          <p class="objective"><span class="tag">Objective</span>Capture and validate typed path parameters.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">Parts of the URL path become function arguments when you name them in the route. Add a <strong>type hint</strong> and FastAPI parses and validates automatically: <code>/devices/42</code> arrives as an <code>int</code>, while <code>/devices/foo</code> returns a clear <strong>422</strong> — no manual checking, and the type shows up in the docs.</p>
+            <ul class="bullets">
+          <li class="reveal">**<code>{device_id}</code>** in the path → a function argument.</li>
+          <li class="reveal"><strong>Type hint</strong> → automatic parse + validation.</li>
+          <li class="reveal"><strong>Bad type</strong> → 422 with a helpful message.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>@app.get(&quot;/devices/{device_id}&quot;)
+def get_device(device_id: int):        # /devices/42 -&gt; 42 (int)
+    return {&quot;device_id&quot;: device_id}    # /devices/foo -&gt; 422</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>the API surface an IoT fleet calls — device IDs are validated before your code runs.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>typed path params give free parsing, validation, and documentation.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 19 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">18 / 19</span>
+          <h2>Query parameters</h2>
+          <p class="objective"><span class="tag">Objective</span>Handle optional, typed query parameters.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">Function arguments that <strong>aren&#x27;t</strong> in the path automatically become query-string parameters. Give them a default and they become optional — the natural fit for filtering, limits, and pagination that clients may or may not supply.</p>
+            <ul class="bullets">
+          <li class="reveal"><strong>No default</strong> → required query param.</li>
+          <li class="reveal"><strong>With default</strong> → optional, with that fallback value.</li>
+          <li class="reveal"><strong>Typed</strong> → same validation as path params.</li>
+            </ul>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>@app.get(&quot;/readings&quot;)
+def readings(device_id: int, limit: int = 100):
+    # /readings?device_id=42&amp;limit=10
+    return {&quot;device_id&quot;: device_id, &quot;limit&quot;: limit}</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>the API surface an IoT fleet calls — dashboards filter readings by device and time window.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>optional typed query params drive filters and paging without extra code.</p>
+        </footer>
+      </div>
+    </section>
+    <section class="slide content-slide" aria-label="Slide 20 of 20">
+      <div class="slide-content">
+        <header class="slide-head reveal">
+          <span class="kicker">19 / 19</span>
+          <h2>Request body with Pydantic</h2>
+          <p class="objective"><span class="tag">Objective</span>Accept and validate a JSON request body with a Pydantic model.</p>
+        </header>
+        <div class="slide-body">
+          <div class="col-text">
+            <p class="lede reveal">Declare the JSON body as a <strong>Pydantic model</strong>; FastAPI validates and coerces it, rejecting a bad payload with a 422 <em>before</em> your handler runs.</p>
+            <div class="diagram reveal" role="img" aria-label="Device JSON goes through Pydantic validation; valid data becomes 200 OK, invalid becomes 422">
+              <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+                <rect class="d-box" x="12" y="96" width="120" height="60" rx="12"/>
+                <text x="72" y="122" text-anchor="middle" font-size="14.5" font-weight="600">device JSON</text>
+                <text x="72" y="143" text-anchor="middle" font-size="11.5" class="d-mono">{celsius:"21.5"}</text>
+                <rect class="d-box-alt" x="160" y="96" width="120" height="60" rx="12"/>
+                <text x="220" y="120" text-anchor="middle" font-size="14.5" font-weight="600">Pydantic</text>
+                <text x="220" y="140" text-anchor="middle" font-size="13" class="d-mono">validate</text>
+                <rect class="d-ok" x="300" y="34" width="108" height="54" rx="12"/>
+                <text x="354" y="59" text-anchor="middle" font-size="14.5" font-weight="600">200 OK</text>
+                <text x="354" y="79" text-anchor="middle" font-size="11.5" class="d-mono">celsius=21.5</text>
+                <rect class="d-bad" x="300" y="164" width="108" height="54" rx="12"/>
+                <text x="354" y="189" text-anchor="middle" font-size="14.5" font-weight="600">422</text>
+                <text x="354" y="209" text-anchor="middle" font-size="12" class="d-label">rejected</text>
+                <line class="d-line" x1="132" y1="126" x2="156" y2="126" marker-end="url(#pv)"/>
+                <line class="d-line-glow" x1="280" y1="112" x2="298" y2="72" marker-end="url(#pvg)"/>
+                <line class="d-line" x1="280" y1="140" x2="298" y2="182" marker-end="url(#pv)"/>
+                <text x="210" y="238" text-anchor="middle" font-size="12.5" class="d-label">invalid payload never reaches your code</text>
+                <defs>
+                  <marker id="pv" markerWidth="10" markerHeight="8" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#24A8FF"/></marker>
+                  <marker id="pvg" markerWidth="10" markerHeight="8" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#32D6FF"/></marker>
+                </defs>
+              </svg>
+            </div>
+          </div>
+          <div class="col-code reveal">
+            <div class="code-card">
+              <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="code-lang">python</span></div>
+              <pre><code>from pydantic import BaseModel
+class Reading(BaseModel):
+    device_id: str
+    celsius: float
+
+@app.post(&quot;/readings&quot;)
+def ingest(r: Reading):                # {&quot;device_id&quot;:&quot;esp32-1&quot;,&quot;celsius&quot;:&quot;21.5&quot;}
+    return r                           # -&gt; celsius coerced to 21.5 (float)</code></pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-foot reveal">
+          <p class="iot"><span class="foot-tag iot-tag">IoT</span>the API surface an IoT fleet calls — every incoming reading is validated at the door.</p>
+          <p class="recap"><span class="foot-tag recap-tag">Recap</span>a Pydantic model validates and coerces every device payload before it reaches your logic.</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  /* ============================================================
+     SlidePresentation — scroll-snap deck with keyboard, touch,
+     wheel, progress bar, nav dots, and IntersectionObserver reveal.
+     ============================================================ */
+  class SlidePresentation {
+    constructor() {
+      this.slides = Array.from(document.querySelectorAll('.slide'));
+      this.current = 0;
+      this.progress = document.getElementById('progress');
+      this.buildDots();
+      this.observe();
+      this.bindKeys();
+      this.bindWheel();
+      this.bindTouch();
+      window.addEventListener('scroll', () => this.onScroll(), { passive: true });
+      window.addEventListener('resize', () => this.onScroll(), { passive: true });
+      this.setCurrent(0);
+    }
+    buildDots() {
+      const nav = document.getElementById('navDots');
+      this.slides.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        b.addEventListener('click', () => this.goTo(i));
+        nav.appendChild(b);
+      });
+      this.dots = Array.from(nav.children);
+    }
+    observe() {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) e.target.classList.add('visible');
+        });
+        this.onScroll();   // recompute current from real geometry
+      }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+      this.slides.forEach(s => io.observe(s));
+    }
+    scroller() {
+      return document.scrollingElement || document.documentElement;
+    }
+    onScroll() {
+      // Current = the slide whose box fills most of the viewport. Works no
+      // matter which element actually scrolls (documentElement or body).
+      const h = window.innerHeight;
+      let best = 0, bestVis = -1;
+      this.slides.forEach((s, i) => {
+        const r = s.getBoundingClientRect();
+        const vis = Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0));
+        if (vis > bestVis) { bestVis = vis; best = i; }
+      });
+      this.setCurrent(best);
+    }
+    setCurrent(idx) {
+      this.current = idx;
+      this.dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      const se = this.scroller();
+      const max = se.scrollHeight - se.clientHeight;
+      this.progress.style.width = (max > 0 ? (se.scrollTop / max) * 100 : 0) + '%';
+    }
+    goTo(i) {
+      i = Math.max(0, Math.min(this.slides.length - 1, i));
+      // Scroll the real scrolling element by exact slide height — reliable for
+      // keyboard/dot nav even when scrollIntoView fights the scroll-snap.
+      this.scroller().scrollTo({ top: i * window.innerHeight, behavior: 'smooth' });
+      this.setCurrent(i);
+    }
+    next() { this.goTo(this.current + 1); }
+    prev() { this.goTo(this.current - 1); }
+    bindKeys() {
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) {
+          e.preventDefault(); this.next();
+        } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+          e.preventDefault(); this.prev();
+        } else if (e.key === 'Home') { e.preventDefault(); this.goTo(0); }
+        else if (e.key === 'End') { e.preventDefault(); this.goTo(this.slides.length - 1); }
+      });
+    }
+    bindWheel() {
+      let lock = false;
+      window.addEventListener('wheel', (e) => {
+        if (lock) return;
+        if (Math.abs(e.deltaY) < 24) return;
+        lock = true;
+        e.deltaY > 0 ? this.next() : this.prev();
+        setTimeout(() => { lock = false; }, 700);
+      }, { passive: true });
+    }
+    bindTouch() {
+      let startY = null;
+      window.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (startY === null) return;
+        const dy = startY - e.changedTouches[0].clientY;
+        if (Math.abs(dy) > 55) dy > 0 ? this.next() : this.prev();
+        startY = null;
+      }, { passive: true });
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => new SlidePresentation());
+  </script>
+</body>
+</html>
