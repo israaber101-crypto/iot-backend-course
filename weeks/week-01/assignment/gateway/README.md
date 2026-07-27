@@ -87,6 +87,9 @@ the endpoints answer, are the status codes right, does the history tell a story.
 It starts your app in a temporary process to test the endpoints, so make sure it runs
 first. If it cannot start your app, that is the finding.
 
+The endpoint checks need `httpx` in your virtualenv (assignment 1 installs it). Without
+it those checks report `-` and skip rather than failing — your app is unaffected.
+
 Run it before you submit. Everything it reports, your teacher would have found anyway.
 
 ---

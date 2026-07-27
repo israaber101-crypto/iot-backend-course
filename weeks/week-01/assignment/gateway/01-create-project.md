@@ -44,8 +44,11 @@ rest of your career.
 4. Install the server:
 
    ```bash
-   pip install fastapi uvicorn
+   pip install fastapi uvicorn httpx
    ```
+
+   `httpx` is not needed to run your app — it is what the self-check script uses to
+   call your endpoints. Installing it now saves a confusing message later.
 
 5. Record what you installed:
 

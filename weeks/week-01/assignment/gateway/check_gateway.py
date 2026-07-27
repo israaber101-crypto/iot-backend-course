@@ -52,8 +52,8 @@ def manual(m: str) -> Result:
     return Result(MANUAL, m)
 
 
-def skip(m: str) -> Result:
-    return Result(SKIP, m)
+def skip(m: str, hint: str = "") -> Result:
+    return Result(SKIP, m, hint)
 
 
 class Project:
@@ -140,6 +140,23 @@ class Project:
                 return candidate
         return Path(sys.executable)
 
+    def endpoints_unavailable(self) -> Result | None:
+        """A clear message when the checker itself cannot reach the app."""
+        probe = self.probe()
+        if probe.get("missing_dep") == "httpx":
+            return skip(
+                "cannot test your endpoints — the checker needs httpx",
+                "Your app is probably fine. Install the checker's dependency: "
+                "pip install httpx",
+            )
+        if not probe.get("booted"):
+            return no(
+                f"your app did not start: {probe.get('error', 'unknown error')}",
+                "Fix this first — every endpoint check depends on it. "
+                "Try: uvicorn app.main:app --reload",
+            )
+        return None
+
     def probe(self) -> dict:
         """Import the app and exercise its endpoints, in a subprocess."""
         if self._probe is not None:
@@ -173,7 +190,12 @@ import json, sys, traceback
 sys.path.insert(0, __REPO__)
 out = {"booted": False}
 try:
-    from fastapi.testclient import TestClient
+    try:
+        from fastapi.testclient import TestClient
+    except Exception:
+        # TestClient needs httpx, which is not required to run the app itself.
+        print("@@RESULT@@" + json.dumps({"booted": False, "missing_dep": "httpx"}))
+        raise SystemExit(0)
     from app.main import app
     client = TestClient(app)
     out["booted"] = True
@@ -279,13 +301,10 @@ def check_03(p: Project) -> Result:
 
 
 def check_04(p: Project) -> Result:
+    blocked = p.endpoints_unavailable()
+    if blocked:
+        return blocked
     probe = p.probe()
-    if not probe.get("booted"):
-        return no(
-            f"your app did not start: {probe.get('error', 'unknown error')}",
-            "Fix this first — every endpoint check depends on it. "
-            "Try: uvicorn app.main:app --reload",
-        )
     root = probe.get("root", {})
     if root.get("status") != 200:
         return no(f"GET / returned {root.get('status')}, expected 200")
@@ -336,9 +355,10 @@ def check_06(p: Project) -> Result:
 
 
 def check_07(p: Project) -> Result:
+    blocked = p.endpoints_unavailable()
+    if blocked:
+        return blocked
     probe = p.probe()
-    if not probe.get("booted"):
-        return no("app did not start — see assignment 4")
     valid = probe.get("reading_valid", {})
     if valid.get("status") == 404:
         return no("POST /sensor-reading does not exist yet")
@@ -365,9 +385,10 @@ def check_07(p: Project) -> Result:
 
 
 def check_08(p: Project) -> Result:
+    blocked = p.endpoints_unavailable()
+    if blocked:
+        return blocked
     probe = p.probe()
-    if not probe.get("booted"):
-        return no("app did not start — see assignment 4")
     body = probe.get("health", {}).get("body")
     if not isinstance(body, dict):
         return no("GET /health did not return a JSON object")
