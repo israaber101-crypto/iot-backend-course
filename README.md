@@ -7,3 +7,5 @@ This project includes a simple calculator.
 
 My name is Israa.
 I am an Electrical Engineering student.
+I enjoy learning Git and Python.
+I want to become an Industrial Electrical Engineer.
