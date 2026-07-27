@@ -1,0 +1,3 @@
+My name is Israa.
+I am an Electrical Engineering student.
+I enjoy learning Python and Git.
