@@ -1,10 +1,13 @@
 from fastapi import FastAPI
+import psutil
+import time
 
 app = FastAPI(
     title="IoT Backend — Week 1",
     description="System health endpoints",
     version="0.1.0",
 )
+START_TIME = time.time()
 
 
 @app.get("/")
