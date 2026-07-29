@@ -35,4 +35,4 @@ def status():
     TODO: implement this endpoint.
     It should return cpu_percent, ram_used_mb, ram_total_mb, uptime_seconds.
     """
-    raise NotImplementedError("Complete this endpoint in the lab")
+    
