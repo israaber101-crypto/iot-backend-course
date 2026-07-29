@@ -35,4 +35,12 @@ def status():
     TODO: implement this endpoint.
     It should return cpu_percent, ram_used_mb, ram_total_mb, uptime_seconds.
     """
-    
+        cpu = psutil.cpu_percent(interval=1)
+    memory = psutil.virtual_memory()
+
+    return {
+        "cpu_percent": cpu,
+        "ram_used_mb": round(memory.used / (1024 * 1024), 2),
+        "ram_total_mb": round(memory.total / (1024 * 1024), 2),
+        "uptime_seconds": round(time.time() - START_TIME, 2),
+    }
