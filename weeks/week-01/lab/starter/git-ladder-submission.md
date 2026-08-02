@@ -10,8 +10,8 @@ cp weeks/week-01/assignment/git-ladder/SUBMISSION.md \
 
 ---
 
-**Student name:**
-**GitHub username:**
+**Student name:Israa Ber
+**GitHub username:israaber101-crypto
 
 ## Repositories
 
